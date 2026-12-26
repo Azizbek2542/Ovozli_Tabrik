@@ -33,12 +33,12 @@
 :root {
     scrollbar-width: thin;
     scrollbar-color: var(--gold) #071126;
-    transition: scrollbar-color .25s ease;
+    /* transition: scrollbar-color .25s ease; */
 }
 
 :root:has(body[data-theme="light"]) {
     scrollbar-color: #6f9fc5 #eaf3fc;
-    transition: scrollbar-color .25s ease;
+    /* transition: scrollbar-color .25s ease; */
 }
 
 /* Chrome, Edge */
@@ -496,12 +496,21 @@ body[data-theme="light"]::-webkit-scrollbar-track {
       text-shadow: 0 0 12px rgba(255,216,117,.75);
     }
     body[data-theme="light"] .is-reading .w.now {
-      /* color: #b45f06; */
-      text-shadow: 0 0 10px rgba(180,95,6,.3);
+      color: #c2185b;
+      text-shadow: 0 0 10px rgba(194,24,91,.25);
     }
     body.voice-paused .is-reading .w.now {
       color: inherit;
       text-shadow: inherit;
+    }
+    .tool-btn.is-replay {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: auto;
+      padding: 0 16px;
+      border-radius: 999px;
+      font: 600 .85rem var(--sans);
     }
   </style>
 </head>
@@ -1141,7 +1150,6 @@ body[data-theme="light"]::-webkit-scrollbar-track {
 const VOICE_SRC = { hero: 'voice/01-hero.mp3' };
 
 // [номер строки, секунда начала]
-// const CUES = [[1,1],[2,3.7],[3,5.8],[4,7.1],[5,11.6],[6,14.1],[7,16],[8,22.7],[9,35.1],[10,47.4],[11,59.6],[12,62],[13,64.4],[14,65.7],[15,68.9],[16,70],[17,73.4],[18,74.5],[19,78.1],[20,79.9],[21,83],[22,85.1],[23,87.4],[24,96.9]];
 const CUES = [[1,0.1],[2,3],[3,4.7],[4,7.2],[5,11.1],[6,14],[7,15.8],[8,22.5],[9,35.1],[10,47.6],[11,59.7],[12,62],[13,64.1],[14,65.2],[15,68.6],[16,69.9],[17,73.4],[18,74.4],[19,78.2],[20,79.3],[21,82.9],[22,84.6],[23,86.5],[24,96.9]];
 
 const LINES = [...document.querySelectorAll('.hero-date, .hero-kicker, .hero h1, .hero-name, #typed, .section-heading .mini, .section-heading h2, .section-heading p, .letter p, .wish-card h3, .wish-card p, .final-small, .final h2, .final-message, .signature')];
@@ -1156,7 +1164,7 @@ const svg = body => `<svg width="1.2em" height="1.2em" viewBox="0 0 24 24" fill=
 const VOICE_UI = {
   pause:  { icon: svg('<path d="M9 5v14M15 5v14"/>'), label: 'Pauza' },
   play:   { icon: svg('<path d="M7 5v14l12-7z"/>'), label: 'Tinglash' },
-  replay: { icon: svg('<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/>'), label: 'Qayta tinglash' }
+  replay: { icon: '<svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M7.056 8A11.97 11.97 0 0 1 16 4c6.627 0 12 5.373 12 12s-5.373 12-12 12S4 22.627 4 16q0-.424.029-.841c.042-.61-.42-1.159-1.03-1.159c-.492 0-.913.361-.953.851Q2.001 15.421 2 16c0 7.732 6.268 14 14 14s14-6.268 14-14S23.732 2 16 2A13.96 13.96 0 0 0 6 6.202V4a1 1 0 0 0-2 0v5a1 1 0 0 0 1 1h5a1 1 0 1 0 0-2zm7.936 2.266C13.66 9.504 12 10.467 12 12.003v7.995c0 1.535 1.659 2.498 2.992 1.736l6.998-3.997c1.344-.768 1.344-2.706 0-3.473z"/></svg>', label: 'Qayta tinglash' }
 };
 
 function setVoiceUI() {
@@ -1164,6 +1172,9 @@ function setVoiceUI() {
   voiceBtn.innerHTML = ui.icon;
   voiceBtn.title = ui.label;
   voiceBtn.setAttribute('aria-label', ui.label);
+
+  voiceBtn.classList.toggle('is-replay', voice.ended);
+  if (voice.ended) voiceBtn.insertAdjacentHTML('beforeend', '<span>Qayta tinglash</span>');
 }
 
 function wrapWords(el) {
