@@ -86,7 +86,7 @@ body[data-theme="light"]::-webkit-scrollbar-track {
     ::selection { color: #10192a; background: var(--gold); }
 
     /* ---------- Fon (faqat yengil, statik qatlamlar) ---------- */
-    .scene-bg, .scene-video, .shade, #fx {
+    .scene-bg, .shade, #fx {
       position: fixed;
       inset: 0;
       width: 100%;
@@ -114,13 +114,6 @@ body[data-theme="light"]::-webkit-scrollbar-track {
       will-change: transform;
       animation: aurora 20s ease-in-out infinite alternate;
     }
-    .scene-video {
-      z-index: 1;
-      object-fit: cover;
-      opacity: 0;
-      transition: opacity 2s ease;
-    }
-    .scene-video.is-ready { opacity: .34; }
     .shade {
       z-index: 2;
       background: linear-gradient(180deg, rgba(4, 9, 21, .28), rgba(4, 9, 21, .14) 38%, rgba(4, 9, 21, .82));
@@ -410,7 +403,6 @@ body[data-theme="light"]::-webkit-scrollbar-track {
       opacity: 1;
     }
     body[data-theme="light"] .aurora { opacity: .12; }
-    body[data-theme="light"] .scene-video.is-ready { opacity: .13; }
     body[data-theme="light"] .shade { background: linear-gradient(180deg, rgba(239,247,255,.12), rgba(239,247,255,.08) 38%, rgba(218,233,247,.54)); }
     body[data-theme="light"] .intro-subtitle,
     body[data-theme="light"] .hero-kicker,
@@ -519,9 +511,6 @@ body[data-theme="light"]::-webkit-scrollbar-track {
     <div class="aurora"></div>
   </div>
 
-  <!-- Ixtiyoriy fon videosi: shu HTML fayli yoniga video.mp4 joylashtiring (720p, 5-10 soniya, 8 MB dan kichik bo‘lsa yaxshi).
-       Video faqat "Ochish" bosilgandan keyin yuklanadi va o‘ynaydi. -->
-  <video class="scene-video" id="bgVideo" src="video.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
   <div class="shade" aria-hidden="true"></div>
   <canvas id="fx" aria-hidden="true"></canvas>
 
@@ -640,7 +629,6 @@ body[data-theme="light"]::-webkit-scrollbar-track {
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       const intro = $('#intro');
       const openBtn = $('#openBtn');
-      const bgVideo = $('#bgVideo');
       const snowBtn = $('#motionBtn');
       const voiceBtn = $('#voiceBtn');
       const themeBtn = $('#themeBtn');
@@ -666,7 +654,6 @@ body[data-theme="light"]::-webkit-scrollbar-track {
       let height = window.innerHeight;
       let dpr = 1;
       let opened = false;
-      let videoAllowed = true;
       let snowEnabled = !reducedMotion.matches;
       let snowOpacity = snowEnabled ? 1 : 0;
       let rafId = 0;
@@ -867,11 +854,6 @@ body[data-theme="light"]::-webkit-scrollbar-track {
           sizeCanvas();
           sprites.clear();
           spriteVersion++;
-        }
-        if (level === 2) {
-          videoAllowed = false;
-          bgVideo.pause();
-          bgVideo.classList.remove('is-ready');
         }
       }
 
@@ -1290,10 +1272,6 @@ voice.addEventListener('play', follow);
 voice.addEventListener('ended', highlight);
 voice.addEventListener('pause', () => document.body.classList.add('voice-paused'));
 voice.addEventListener('play', () => document.body.classList.remove('voice-paused'));
-function startVideo() {
-  if (!videoAllowed || reducedMotion.matches) return;
-  bgVideo.play().catch(() => {});
-}
 
       function showMain() {
         if (opened) return;
@@ -1304,7 +1282,6 @@ function startVideo() {
         document.body.classList.add('is-open');
         typeGreeting();
         startAnimation();
-        startVideo();
         window.setTimeout(() => salvo(5), 650);
         window.setTimeout(() => playVoice('hero'), 500);
       }
@@ -1347,20 +1324,15 @@ function startVideo() {
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
           stopAnimation();
-          bgVideo.pause();
           voiceResume = !voice.paused && !voice.ended;
           voice.pause();
         } else {
           startAnimation();
-          if (opened) startVideo();
           if (voiceResume && voiceOn) voice.play().catch(() => {});
           voiceResume = false;
         }
       });
       window.addEventListener('resize', onResize, { passive: true });
-
-      bgVideo.addEventListener('playing', () => { if (videoAllowed) bgVideo.classList.add('is-ready'); }, { once: true });
-      bgVideo.addEventListener('error', () => bgVideo.classList.remove('is-ready'), { once: true });
 
       reducedMotion.addEventListener?.('change', event => {
         if (event.matches) {
