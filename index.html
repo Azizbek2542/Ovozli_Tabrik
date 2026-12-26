@@ -1147,13 +1147,35 @@ body[data-theme="light"]::-webkit-scrollbar-track {
       }
 
 /* ---------- Ovozli tabrik ---------- */
-const VOICE_SRC = { hero: 'voice/01-hero.mp3' };
+const VOICE_SRC = { hero: 'voice/OvozliTabrik.mp3' };
 
 // [номер строки, секунда начала]
 const CUES = [[1,0.1],[2,3],[3,4.7],[4,7.2],[5,11.1],[6,14],[7,15.8],[8,22.5],[9,35.1],[10,47.6],[11,59.7],[12,62],[13,64.1],[14,65.2],[15,68.6],[16,69.9],[17,73.4],[18,74.4],[19,78.2],[20,79.3],[21,82.9],[22,84.6],[23,86.5],[24,96.9]];
 
 const LINES = [...document.querySelectorAll('.hero-date, .hero-kicker, .hero h1, .hero-name, #typed, .section-heading .mini, .section-heading h2, .section-heading p, .letter p, .wish-card h3, .wish-card p, .final-small, .final h2, .final-message, .signature')];
 let activeLine = null;
+
+let userScrolled = false;
+const stopAutoScroll = () => { if (opened) userScrolled = true; };
+
+// колесо мыши и тачпад
+window.addEventListener('wheel', stopAutoScroll, { passive: true });
+
+// палец на телефоне (простое нажатие не считается)
+let touchY = 0;
+window.addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, { passive: true });
+window.addEventListener('touchmove', e => {
+  if (Math.abs(e.touches[0].clientY - touchY) > 10) stopAutoScroll();
+}, { passive: true });
+
+// клавиатура, полоса прокрутки и ссылка «Tabrikni davom ettiring»
+window.addEventListener('keydown', e => {
+  if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) stopAutoScroll();
+});
+window.addEventListener('mousedown', e => {
+  if (e.clientX >= document.documentElement.clientWidth) stopAutoScroll();
+});
+$('.scroll-cue').addEventListener('click', stopAutoScroll);
 
 const voice = new Audio();
 voice.preload = 'none';
@@ -1200,7 +1222,7 @@ function setActive(el) {
   wrapWords(el);
   el.classList.add('is-reading');
   const box = el.getBoundingClientRect();
-  if (box.top < 60 || box.bottom > window.innerHeight - 90) {
+  if (!userScrolled && (box.top < 60 || box.bottom > window.innerHeight - 90)) {
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 }
@@ -1256,7 +1278,10 @@ function playVoice(key) {
 function toggleVoice() {
   voiceOn = voice.paused;
   if (!voiceOn) return voice.pause();
-  if (voice.ended) voice.currentTime = 0;
+    if (voice.ended) {
+    voice.currentTime = 0;
+    userScrolled = false;
+  }
   voice.play().catch(() => {});
 }
 
